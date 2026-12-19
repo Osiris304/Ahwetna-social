@@ -95,7 +95,7 @@ async function updateUser() {
 
     if (user) {
         userInfo.textContent = '👤 ' + (
-            user.user_metadata.username || user.email
+            user.user_metadata?.username || user.user_metadata?.name || user.email
         );
 
         loginOpenBtn.hidden = true;
