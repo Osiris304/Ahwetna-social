@@ -108,21 +108,3 @@ async function loadPosts() {
         postsContainer.appendChild(article);
     });
 }
-.like-btn {
-    margin-top: 12px;
-    padding: 9px 16px;
-    color: var(--text);
-    background: transparent;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    cursor: pointer;
-}
-
-.like-btn.liked {
-    color: #ff5b70;
-    border-color: #ff5b70;
-}
-
-.like-btn:disabled {
-    opacity: 0.6;
-}
