@@ -2,109 +2,128 @@
 async function loadPosts() {
     postsContainer.textContent = 'جاري تحميل المنشورات...';
 
-    const { data: posts, error } = await supabase
-        .from('posts')
-        .select('*')
-        .order('created_at', { ascending: false });
+    try {
+        // تحميل المنشورات
+        const { data: posts, error: postsError } = await supabase
+            .from('posts')
+            .select('*')
+            .order('created_at', { ascending: false });
 
-    if (error) {
-        console.error(error);
-        postsContainer.textContent = 'تعذر تحميل المنشورات.';
-        return;
-    }
+        if (postsError) throw postsError;
 
-    const { data: likes, error: likesError } = await supabase
-        .from('likes')
-        .select('post_id, user_id');
+        // تحميل الإعجابات
+        const { data: likes, error: likesError } = await supabase
+            .from('likes')
+            .select('post_id, user_id');
 
-    if (likesError) {
-        console.error(likesError);
-        postsContainer.textContent = 'تعذر تحميل الإعجابات.';
-        return;
-    }
+        if (likesError) throw likesError;
 
-    postsContainer.innerHTML = '';
+        postsContainer.innerHTML = '';
 
-    if (posts.length === 0) {
-        postsContainer.textContent = 'لسه مفيش منشورات.';
-        return;
-    }
-
-    posts.forEach(post => {
-        const article = document.createElement('article');
-        article.className = 'post';
-
-        const content = document.createElement('p');
-        content.textContent = post.content;
-
-        const date = document.createElement('small');
-        date.textContent = post.created_at
-            ? new Date(post.created_at).toLocaleString('ar-EG')
-            : '';
-
-        const postLikes = likes.filter(
-            like => String(like.post_id) === String(post.id)
-        );
-
-        const liked = currentUser && postLikes.some(
-            like => like.user_id === currentUser.id
-        );
-
-        const likeButton = document.createElement('button');
-        likeButton.type = 'button';
-        likeButton.className = 'like-btn';
-
-        if (liked) {
-            likeButton.classList.add('liked');
+        if (!posts || posts.length === 0) {
+            postsContainer.textContent = 'لسه مفيش منشورات.';
+            return;
         }
 
-        function updateLikeButton() {
-            likeButton.textContent =
-                `${liked ? '❤️' : '🤍'} إعجاب (${postLikes.length})`;
-        }
+        posts.forEach(post => {
+            const article = document.createElement('article');
+            article.className = 'post';
 
-        updateLikeButton();
+            const content = document.createElement('p');
+            content.textContent = post.content;
 
-        likeButton.addEventListener('click', async () => {
-            if (!currentUser) {
-                alert('سجّل الدخول أولاً للإعجاب.');
-                loginModal.hidden = false;
-                return;
+            const date = document.createElement('small');
+            date.textContent = post.created_at
+                ? new Date(post.created_at).toLocaleString('ar-EG')
+                : '';
+
+            const postLikes = likes.filter(
+                like => String(like.post_id) === String(post.id)
+            );
+
+            let liked = Boolean(
+                currentUser &&
+                postLikes.some(like => like.user_id === currentUser.id)
+            );
+
+            const likeButton = document.createElement('button');
+            likeButton.type = 'button';
+            likeButton.className = 'like-btn';
+
+            function updateLikeButton() {
+                likeButton.textContent =
+                    `${liked ? '❤️' : '🤍'} إعجاب (${postLikes.length})`;
+
+                likeButton.classList.toggle('liked', liked);
             }
 
-            likeButton.disabled = true;
+            updateLikeButton();
 
-            try {
-                if (liked) {
-                    const { error } = await supabase
-                        .from('likes')
-                        .delete()
-                        .eq('post_id', post.id)
-                        .eq('user_id', currentUser.id);
+            likeButton.addEventListener('click', async () => {
+                if (!currentUser) {
+                    alert('سجّل الدخول أولاً للإعجاب.');
 
-                    if (error) throw error;
+                    if (loginModal) {
+                        loginModal.hidden = false;
+                    }
+                    return;
+                }
 
-                } else {
-                    const { error } = await supabase
-                        .from('likes')
-                        .insert({
+                likeButton.disabled = true;
+
+                try {
+                    if (liked) {
+                        const { error } = await supabase
+                            .from('likes')
+                            .delete()
+                            .eq('post_id', post.id)
+                            .eq('user_id', currentUser.id);
+
+                        if (error) throw error;
+
+                        const index = postLikes.findIndex(
+                            like => like.user_id === currentUser.id
+                        );
+
+                        if (index !== -1) postLikes.splice(index, 1);
+
+                        liked = false;
+
+                    } else {
+                        const { error } = await supabase
+                            .from('likes')
+                            .insert({
+                                post_id: post.id,
+                                user_id: currentUser.id
+                            });
+
+                        if (error) throw error;
+
+                        postLikes.push({
                             post_id: post.id,
                             user_id: currentUser.id
                         });
 
-                    if (error) throw error;
+                        liked = true;
+                    }
+
+                    updateLikeButton();
+
+                } catch (error) {
+                    console.error('Like error:', error);
+                    alert('تعذر تحديث الإعجاب: ' + error.message);
+
+                } finally {
+                    likeButton.disabled = false;
                 }
+            });
 
-                await loadPosts();
-
-            } catch (error) {
-                console.error(error);
-                alert('تعذر تحديث الإعجاب: ' + error.message);
-                likeButton.disabled = false;
-            }
+            article.append(content, date, likeButton);
+            postsContainer.appendChild(article);
         });
 
-        article.append(content, date, likeButton);
-        postsContainer.appendChild(article);
-    });
+    } catch (error) {
+        console.error('Load posts error:', error);
+        postsContainer.textContent = 'حدث خطأ أثناء تحميل المنشورات.';
+    }
 }
