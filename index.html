@@ -5,152 +5,117 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#111111">
-
     <title>Ahwetna | قهوتنا</title>
-
-    <meta name="description" content="Ahwetna - مكاننا، حكاياتنا، كلامنا. شارك أفكارك مع مجتمعك.">
-
+    <meta name="description" content="Ahwetna - مكاننا، حكاياتنا، كلامنا.">
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-    <!-- Header -->
-    <header class="topbar">
+<header class="topbar">
+    <a class="logo" href="#">Ahwetna <span>☕</span></a>
 
-        <a class="logo" href="#">
-            Ahwetna <span>☕</span>
-        </a>
+    <div class="header-right">
+        <span class="user-mini" id="userInfo">👤 زائر</span>
+        <button id="loginOpenBtn">تسجيل الدخول</button>
+        <button id="signupOpenBtn">إنشاء حساب</button>
+        <button id="logoutBtn" hidden>تسجيل الخروج</button>
+    </div>
+</header>
 
-        <div class="header-right">
-            <span class="user-mini">👤 زائر</span>
+<div class="layout">
+
+    <aside class="sidebar">
+        <h3>القائمة الرئيسية</h3>
+        <a class="active" href="#">🏠 الرئيسية</a>
+        <a href="#createPost">✍️ إنشاء منشور</a>
+        <a href="#posts">📰 المنشورات</a>
+        <a href="#about">☕ عن قهوتنا</a>
+
+        <div class="sidebar-footer">
+            <h3>Ahwetna</h3>
+            <small>Your People. Your Stories.</small>
+        </div>
+    </aside>
+
+    <main class="feed">
+
+        <section class="welcome">
+            <span class="welcome-label">WELCOME TO AHWETNA</span>
+            <h1>أهلاً بيك في قهوتنا ☕</h1>
+            <p>مكانك اللي تقدر فيه تتكلم، تشارك أفكارك، وتتعرف على ناس جديدة.</p>
+        </section>
+
+        <section class="create-post" id="createPost">
+            <h3>إيه أخبارك النهارده؟</h3>
+            <textarea id="postInput" maxlength="1000"
+                placeholder="شاركنا أفكارك وحكاياتك..."></textarea>
+
+            <div class="post-actions">
+                <span>☕ شارك لحظتك</span>
+                <button id="publishBtn">نشر المنشور</button>
+            </div>
+        </section>
+
+        <section id="posts">
+            <h2 class="section-title">أحدث الحكايات</h2>
+            <div id="postsContainer"></div>
+        </section>
+
+        <section class="info-card" id="about">
+            <h3>☕ عن قهوتنا</h3>
+            <p>Ahwetna مجتمع اجتماعي يجمع الناس لمشاركة الأفكار واللحظات والحكايات.</p>
+        </section>
+
+    </main>
+
+    <aside class="right-panel">
+        <div class="info-card">
+            <h3>✨ مجتمعنا</h3>
+            <p>كل حكاية ليها مكان، وكل فكرة تستحق المشاركة.</p>
         </div>
 
-    </header>
+        <div class="info-card">
+            <h3>📌 قريباً</h3>
+            <p>المتابعة، الرسائل والإشعارات.</p>
+        </div>
+    </aside>
 
-    <!-- Main Layout -->
-    <div class="layout">
+</div>
 
-        <!-- Sidebar -->
-        <aside class="sidebar">
+<!-- Login Modal -->
+<div class="auth-modal" id="loginModal" hidden>
+    <div class="auth-box">
+        <button class="close-modal" data-close="loginModal">✕</button>
+        <h2>تسجيل الدخول ☕</h2>
 
-            <h3>القائمة الرئيسية</h3>
-
-            <a class="active" href="#">🏠 الرئيسية</a>
-            <a href="#createPost">✍️ إنشاء منشور</a>
-            <a href="#posts">📰 المنشورات</a>
-            <a href="#about">☕ عن قهوتنا</a>
-
-            <div class="sidebar-footer">
-                <h3>Ahwetna</h3>
-                <small>Your People. Your Stories.</small>
-            </div>
-
-        </aside>
-
-        <!-- Feed -->
-        <main class="feed">
-
-            <section class="welcome">
-
-                <span class="welcome-label">WELCOME TO AHWETNA</span>
-
-                <h1>أهلاً بيك في قهوتنا ☕</h1>
-
-                <p>
-                    مكانك اللي تقدر فيه تتكلم،
-                    تشارك أفكارك، وتتعرف على ناس جديدة.
-                </p>
-
-            </section>
-
-            <!-- Create Post -->
-            <section class="create-post" id="createPost">
-
-                <h3>إيه أخبارك النهارده؟</h3>
-
-                <textarea
-                    id="postInput"
-                    maxlength="1000"
-                    placeholder="شاركنا أفكارك وحكاياتك..."
-                ></textarea>
-
-                <div class="post-actions">
-
-                    <span>☕ شارك لحظتك</span>
-
-                    <button id="publishBtn">
-                        نشر المنشور
-                    </button>
-
-                </div>
-
-            </section>
-
-            <!-- Posts -->
-            <section id="posts">
-
-                <h2 class="section-title">
-                    أحدث الحكايات
-                </h2>
-
-                <div id="postsContainer"></div>
-
-            </section>
-
-            <!-- About -->
-            <section class="info-card" id="about">
-
-                <h3>☕ عن قهوتنا</h3>
-
-                <p>
-                    Ahwetna مجتمع اجتماعي يجمع الناس
-                    لمشاركة الأفكار واللحظات والحكايات.
-                </p>
-
-            </section>
-
-        </main>
-
-        <!-- Right Panel -->
-        <aside class="right-panel">
-
-            <div class="info-card">
-
-                <h3>✨ مجتمعنا</h3>
-
-                <p>
-                    كل حكاية ليها مكان،
-                    وكل فكرة تستحق المشاركة.
-                </p>
-
-            </div>
-
-            <div class="info-card">
-
-                <h3>📌 قريباً</h3>
-
-                <p>
-                    حسابات المستخدمين،
-                    المتابعة، الرسائل والإشعارات.
-                </p>
-
-            </div>
-
-        </aside>
-
+        <form id="loginForm">
+            <input type="email" id="loginEmail" placeholder="البريد الإلكتروني" required>
+            <input type="password" id="loginPassword" placeholder="كلمة المرور" required>
+            <button type="submit">دخول</button>
+        </form>
     </div>
+</div>
 
-    <!-- Footer -->
-    <footer>
+<!-- Signup Modal -->
+<div class="auth-modal" id="signupModal" hidden>
+    <div class="auth-box">
+        <button class="close-modal" data-close="signupModal">✕</button>
+        <h2>انضم لقهوتنا ☕</h2>
 
-        <p>
-            © 2026 Ahwetna - جميع الحقوق محفوظة
-        </p>
+        <form id="signupForm">
+            <input type="text" id="signupName" placeholder="اسم المستخدم" maxlength="30" required>
+            <input type="email" id="signupEmail" placeholder="البريد الإلكتروني" required>
+            <input type="password" id="signupPassword" placeholder="كلمة المرور" minlength="8" required>
+            <button type="submit">إنشاء الحساب</button>
+        </form>
+    </div>
+</div>
 
-    </footer>
+<footer>
+    <p>© 2026 Ahwetna - جميع الحقوق محفوظة</p>
+</footer>
 
-    <script type="module" src="script.js"></script>
+<script type="module" src="script.js"></script>
 
 </body>
 </html>
