@@ -234,3 +234,41 @@ supabase.auth.onAuthStateChange((_event, session) => {
 });
 
 loadPosts();
+
+/* =========================
+   POST LIKE BUTTON
+========================= */
+
+.post-actions {
+    display: flex;
+    align-items: center;
+    margin-top: 15px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+
+.like-btn {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 9px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.2s ease;
+}
+
+.like-btn:hover {
+    border-color: var(--gold);
+    background: rgba(212, 175, 55, 0.1);
+}
+
+.like-btn.liked {
+    color: #ff5b70;
+    border-color: #ff5b70;
+}
+
+.like-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
