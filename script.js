@@ -1,19 +1,12 @@
 
-document.addEventListener('DOMContentLoaded', () => {
-    const btn = document.getElementById('loginOpenBtn');
-    const modal = document.getElementById('loginModal');
+console.log("AHWETNA JS LOADED");
 
-    console.log('Ahwetna test started');
-    console.log('Login button:', btn);
-    console.log('Login modal:', modal);
+alert("JavaScript شغال!");
 
-    if (!btn || !modal) {
-        alert('لم يتم العثور على زر الدخول أو نافذته!');
-        return;
-    }
+const btn = document.getElementById("loginOpenBtn");
+const modal = document.getElementById("loginModal");
 
-    btn.addEventListener('click', () => {
-        alert('زر الدخول يعمل!');
-        modal.hidden = false;
-    });
+btn.addEventListener("click", () => {
+    modal.hidden = false;
+    alert("زر الدخول شغال!");
 });
