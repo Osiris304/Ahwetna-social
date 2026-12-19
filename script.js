@@ -1,155 +1,69 @@
 
-/* =========================
-   AHWETNA SOCIAL ENGINE
-========================= */
+import { supabase } from './supabase-config.js';
 
-const postInput = document.getElementById("postInput");
+const postInput = document.getElementById('postInput');
+const publishBtn = document.getElementById('publishBtn');
+const postsContainer = document.getElementById('postsContainer');
 
-const publishBtn = document.getElementById("publishBtn");
+// تحميل المنشورات
+async function loadPosts() {
+  postsContainer.innerHTML = '<p>جاري تحميل المنشورات...</p>';
 
-const postsContainer = document.getElementById("postsContainer");
+  const { data, error } = await supabase
+    .from('posts')
+    .select('*')
+    .order('created_at', { ascending: false });
 
-// Load saved posts
+  if (error) {
+    postsContainer.innerHTML = '<p>حدث خطأ في تحميل المنشورات.</p>';
+    console.error(error);
+    return;
+  }
 
-let posts = [];
+  postsContainer.innerHTML = '';
 
-try {
-    posts = JSON.parse(
-        localStorage.getItem("ahwetna_posts")
-    ) || [];
+  data.forEach(post => {
+    const article = document.createElement('article');
+    article.className = 'post';
 
-    if (!Array.isArray(posts)) {
-        posts = [];
-    }
-} catch (error) {
-    posts = [];
+    const content = document.createElement('p');
+    content.textContent = post.content;
+
+    const date = document.createElement('small');
+    date.textContent = new Date(post.created_at).toLocaleString('ar-EG');
+
+    article.append(content, date);
+    postsContainer.appendChild(article);
+  });
 }
 
-// Save posts
+// نشر منشور
+publishBtn.addEventListener('click', async () => {
+  const content = postInput.value.trim();
 
-function savePosts() {
-    localStorage.setItem(
-        "ahwetna_posts",
-        JSON.stringify(posts)
-    );
-}
+  if (!content) {
+    alert('اكتب منشور الأول!');
+    return;
+  }
 
-// Render posts
+  publishBtn.disabled = true;
 
-function renderPosts() {
-
-    postsContainer.innerHTML = "";
-
-    if (posts.length === 0) {
-
-        postsContainer.innerHTML = `
-            <div class="empty-message">
-                ☕ لسه مفيش منشورات.
-                كن أول من يشارك حكاية!
-            </div>
-        `;
-
-        return;
-    }
-
-    posts.forEach(post => {
-
-        const card = document.createElement("article");
-
-        card.className = "post-card";
-
-        const title = document.createElement("h3");
-
-        title.textContent = "👤 زائر";
-
-        const content = document.createElement("p");
-
-        content.textContent = post.text;
-
-        const meta = document.createElement("div");
-
-        meta.className = "post-meta";
-
-        meta.textContent = post.date;
-
-        const actions = document.createElement("div");
-
-        actions.className = "post-buttons";
-
-        const likeBtn = document.createElement("button");
-
-        likeBtn.textContent = `❤️ ${post.likes}`;
-
-        if (post.liked) {
-            likeBtn.classList.add("liked");
-        }
-
-        likeBtn.addEventListener("click", () => {
-
-            post.liked = !post.liked;
-
-            post.likes += post.liked ? 1 : -1;
-
-            savePosts();
-
-            renderPosts();
-
-        });
-
-        actions.appendChild(likeBtn);
-
-        card.append(
-            title,
-            content,
-            meta,
-            actions
-        );
-
-        postsContainer.appendChild(card);
-
+  const { error } = await supabase
+    .from('posts')
+    .insert({
+      content: content
     });
 
-}
+  publishBtn.disabled = false;
 
-// Publish new post
+  if (error) {
+    console.error(error);
+    alert('لم يتم نشر المنشور. تأكد من تسجيل الدخول وصلاحيات قاعدة البيانات.');
+    return;
+  }
 
-publishBtn.addEventListener("click", () => {
-
-    const text = postInput.value.trim();
-
-    if (!text) {
-
-        alert("اكتب حاجة الأول ☕");
-
-        return;
-    }
-
-    const newPost = {
-
-        id: Date.now(),
-
-        text: text,
-
-        likes: 0,
-
-        liked: false,
-
-        date: new Date().toLocaleString("ar-EG")
-
-    };
-
-    posts.unshift(newPost);
-
-    savePosts();
-
-    renderPosts();
-
-    postInput.value = "";
-
+  postInput.value = '';
+  await loadPosts();
 });
 
-// Initial render
-
-renderPosts();
-
-console.log("Ahwetna Social is running!");
+loadPosts();
